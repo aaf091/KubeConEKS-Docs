@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: always-fires-test
+  namespace: monitoring
+spec:
+  groups:
+  - name: test.rules
+    rules:
+    - alert: AlwaysFires
+      expr: vector(1)
+      for: 10s
+      labels: { severity: warning }
+      annotations:
+        summary: "Test alert"
+        description: "This alert should always fire (for debugging Slack wiring)."

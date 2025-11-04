@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: flask-todo-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: flask-todo.rules
+      rules:
+        # App down for 1m (uses your custom metric)
+        - alert: FlaskAppDown
+          expr: flask_app_up == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Flask app is DOWN"
+            description: "flask_app_up == 0 for more than 1 minute."
+
+        # Error rate > 10% over 2m
+        - alert: HighErrorRate
+          expr: |
+            (
+              sum(rate(http_requests_total{status!~"2.."}[2m]))
+            /
+              sum(rate(http_requests_total[2m]))
+            ) > 0.10
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High error rate (>10%)"
+            description: "More than 10% of requests failed in the last 2 minutes."
